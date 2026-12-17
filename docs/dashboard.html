@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AetherHarness — Dashboard</title>
+    <meta name="description" content="Boundary investigation status, falsification tests (HRT-01 and HRT-02), propositions, and open questions for AetherHarness.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
+    <style>
+        :root {
+            --bg-page: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --accent-primary: #1a365d;
+            --accent-secondary: #0d9488;
+            --border-light: #e2e8f0;
+            --footer-bg: #0f172a;
+            --footer-text: #94a3b8;
+            --footer-heading: #ffffff;
+            --footer-accent: #0d9488;
+            --serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+            --mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+            --maxw: 880px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg-page); color: var(--text-main); font-family: var(--serif); font-size: 18px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+        a { color: var(--accent-primary); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s; }
+        a:hover { color: var(--accent-secondary); border-bottom-color: var(--accent-secondary); }
+        
+        .navbar { border-bottom: 1px solid var(--border-light); background: var(--bg-card); position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .nav-container { max-width: var(--maxw); margin: 0 auto; padding: 1.15rem 1.5rem; display: flex; align-items: baseline; justify-content: space-between; }
+        .logo { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; color: var(--accent-primary); text-decoration: none; border: none; }
+        .logo span { color: var(--accent-secondary); }
+        .nav-links { display: flex; gap: 1.75rem; list-style: none; }
+        .nav-links a { font-family: var(--mono); font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; border: none; }
+        .nav-links a:hover { color: var(--text-main); }
+        .nav-links a.active { color: var(--accent-secondary); border-bottom: 2px solid var(--accent-secondary); padding-bottom: 2px; }
+
+        main { max-width: var(--maxw); margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+        .hero { padding-bottom: 2.5rem; border-bottom: 1px solid var(--border-light); margin-bottom: 2.5rem; }
+        .hero .badge { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); margin-bottom: 1.25rem; display: block; }
+        .hero h1 { font-family: var(--serif); font-size: 2.6rem; font-weight: 700; line-height: 1.15; margin-bottom: 0.75rem; color: var(--accent-primary); }
+        .hero .subtitle { font-style: italic; font-size: 1.15rem; color: var(--text-muted); margin-bottom: 1rem; }
+        .hero p { color: var(--text-muted); font-size: 1rem; }
+        
+        section { margin-bottom: 2.5rem; }
+        section h3 { font-family: var(--mono); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent-secondary); margin-bottom: 1rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border-light); }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin-bottom: 1rem; background: var(--bg-card); border: 1px solid var(--border-light); }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border-light); vertical-align: top; }
+        th { font-family: var(--mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #ffffff; background: var(--accent-primary); }
+        tr:nth-child(even) { background: var(--bg-page); }
+
+        .pill { display: inline-block; font-family: var(--mono); font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 3px; border: 1px solid var(--border-light); background: var(--bg-page); color: var(--text-muted); }
+        .pill.ok { color: #047857; border-color: #6ee7b7; background: #ecfdf5; }
+        .pill.warn { color: #b45309; border-color: #fcd34d; background: #fffbeb; }
+        .pill.bad { color: #b91c1c; border-color: #fca5a5; background: #fef2f2; }
+        
+        .note { border-left: 4px solid var(--accent-secondary); padding: 1rem; background: var(--bg-card); font-size: 0.95rem; color: var(--text-main); margin: 1.25rem 0; }
+
+        .progress-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.6rem; margin: 1rem 0; }
+        .phase { border: 1px solid var(--border-light); border-radius: 5px; padding: 0.6rem 0.5rem; text-align: center; background: var(--bg-card); }
+        .phase .n { font-family: var(--mono); font-size: 0.7rem; color: var(--text-muted); font-weight: 700; }
+        .phase .s { font-size: 1.4rem; line-height: 1.2; margin-top: 0.2rem; }
+        .phase.done { border-color: #6ee7b7; background: #ecfdf5; }
+        .phase.inter { border-color: #fcd34d; background: #fffbeb; }
+        .phase.todo { border-color: var(--border-light); background: var(--bg-card); }
+
+        .footer { border-top: 4px solid var(--accent-secondary); background: var(--footer-bg); color: var(--footer-text); padding: 2.5rem 1.5rem 1rem; margin-top: 3rem; }
+        .footer-container { max-width: var(--maxw); margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+        .footer-brand h3 { font-family: var(--serif); font-size: 1.25rem; font-weight: 700; color: var(--footer-heading); margin-bottom: 0.5rem; }
+        .footer-brand p { font-size: 0.9rem; color: var(--footer-text); }
+        .footer-section h3 { font-family: var(--mono); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--footer-heading); margin-bottom: 0.75rem; }
+        .footer-section ul { list-style: none; padding: 0; }
+        .footer-section a { font-size: 0.9rem; color: var(--footer-text); border: none; }
+        .footer-section a:hover { color: var(--footer-accent); }
+        .footer-bottom { max-width: var(--maxw); margin: 0 auto; padding-top: 1rem; border-top: 1px solid #334155; font-family: var(--mono); font-size: 0.72rem; color: var(--footer-text); text-transform: uppercase; }
+        
+        @media (max-width: 680px) {
+            .nav-links { display: none; }
+            .hero h1 { font-size: 2rem; }
+            .footer-container { grid-template-columns: 1fr; gap: 1.5rem; }
+            .progress-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">⚙️ <span>AetherHarness</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                <li><a href="reports.html">Reports</a></li>
+                <li><a href="documentation.html">Documentation</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <div class="hero">
+            <span class="badge">Dashboard · Boundary Investigation · Externally Reviewed · v0.1.0</span>
+            <h1>📊 Investigation Dashboard</h1>
+            <p class="subtitle">Status of AetherHarness boundary investigation</p>
+            <p>Snapshot of the candidate's boundary investigation status, falsification tests, and open questions. Figures are reported from the boundary investigation; none is derived from an executed experiment.</p>
+        </div>
+
+        <section>
+            <h3>Investigation Status</h3>
+            <div class="progress-grid">
+                <div class="phase done"><div class="n">Boundary</div><div class="s">✅</div></div>
+                <div class="phase inter"><div class="n">HRT-01</div><div class="s">🟡</div></div>
+                <div class="phase inter"><div class="n">HRT-02</div><div class="s">🟡</div></div>
+                <div class="phase done"><div class="n">Review</div><div class="s">✅</div></div>
+                <div class="phase todo"><div class="n">Phase 0</div><div class="s">❌</div></div>
+                <div class="phase todo"><div class="n">Impl.</div><div class="s">❌</div></div>
+                <div class="phase todo"><div class="n">Experiment</div><div class="s">❌</div></div>
+            </div>
+            <p style="font-size:.9rem;color:var(--text-muted);margin-top:.75rem">
+                The <strong>Boundary Investigation</strong> is complete (Author Declared). <strong>External Review</strong> is complete (signed by Jonathan Rabe, 2026-11-22). <strong>HRT-01</strong> and <strong>HRT-02</strong> are designed but their final verdicts remain <strong>PENDING</strong>. <strong>Phase 0</strong> (Architectural Hypothesis) is <strong>NOT AUTHORIZED</strong>. <strong>Implementation</strong> is <strong>NOT AUTHORIZED</strong>.
+            </p>
+        </section>
+
+        <section>
+            <h3>Falsification Tests (HRT-01 and HRT-02)</h3>
+            <table>
+                <tr><th>ID</th><th>Test</th><th>Status</th></tr>
+                <tr><td>HRT-01</td><td>Representational Test</td><td><span class="pill warn">PENDING</span></td></tr>
+                <tr><td>HRT-01</td><td>Maintenance Test</td><td><span class="pill warn">PENDING</span></td></tr>
+                <tr><td>HRT-02</td><td>Compositional Synchronization Test</td><td><span class="pill warn">PENDING</span></td></tr>
+                <tr><td>HRT-02</td><td>Composition Analysis</td><td><span class="pill warn">PENDING</span></td></tr>
+            </table>
+            <div class="note">
+                No final verdict has been issued for HRT-01 or HRT-02. The synchronization remainder remains a <strong>candidate</strong>, and AetherHarness independence remains <strong>undetermined</strong>. AetherHarness is a candidate, not a result.
+            </div>
+        </section>
+
+        <section>
+            <h3>Candidate Responsibilities</h3>
+            <table>
+                <tr><th>ID</th><th>Responsibility</th><th>Primary Overlap</th></tr>
+                <tr><td>H1</td><td>Access Governance</td><td>AetherGovern</td></tr>
+                <tr><td>H2</td><td>Action Governance</td><td>AetherGovern</td></tr>
+                <tr><td>H3</td><td>Execution Guardrails</td><td>AetherPolicy + AetherRuntime</td></tr>
+                <tr><td>H4</td><td>Feedback Loops</td><td>AetherRuntime + AetherAudit</td></tr>
+                <tr><td>H5</td><td>Workflow Decision Rights</td><td>AetherHuman (most consequential)</td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>Propositions</h3>
+            <table>
+                <tr><th>#</th><th>Proposition</th><th>Status</th></tr>
+                <tr><td>P1</td><td>A synchronization transition between responsibilities is a deterministic function of the current responsibility state and the transition trigger.</td><td>Not tested</td></tr>
+                <tr><td>P2</td><td>Orchestration of tasks and synchronization of responsibility boundaries are distinct: a system can orchestrate correctly and still violate responsibility boundaries, and vice versa.</td><td>Not tested</td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>Open Questions</h3>
+            <table>
+                <tr><th>#</th><th>Question</th></tr>
+                <tr><td>Q1</td><td>Does AetherHuman cover the maintenance of decision rights across workflows? If yes, H5 collapses into AetherHuman.</td></tr>
+                <tr><td>Q2</td><td>Does AetherGovern cover the maintenance of access and action boundaries across transitions? If yes, H1 and H2 collapse into AetherGovern.</td></tr>
+                <tr><td>Q3</td><td>Is synchronization across responsibilities architectural, or is it operational (a use of existing dimensions)?</td></tr>
+                <tr><td>Q4</td><td>Can synchronization be expressed as a composition of Govern + Policy + Runtime + Audit, or does it require a separate responsibility?</td></tr>
+                <tr><td>Q5</td><td>Is there an observable benefit to an independent harness over the composition of existing dimensions?</td></tr>
+                <tr><td>Q6</td><td>Is AetherHarness structurally dependent on AetherGovern, AetherPolicy, and AetherAudit to the point of losing independence?</td></tr>
+            </table>
+        </section>
+
+        <section>
+            <h3>Decision</h3>
+            <div class="note">
+                <strong>(E) Undetermined (interim).</strong> Insufficient to accept — HRT-01 and HRT-02 are PENDING, no implementation, no experiments, structural dependency on unresolved dimensions. Insufficient to reject — no failure condition falsified, the synchronization question is coherent, partial functional coverage exists, independent external review recommended (a) confirm current state.
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <h3>AetherHarness</h3>
+                <p>Integrated Operational Harness Integrity. A falsification-first boundary investigation; the paper is a hypothesis, not a result.</p>
+                <p style="margin-top:1rem;font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em">Version 0.1.0 · November 2026</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="reports.html">Reports</a></li>
+                    <li><a href="documentation.html">Documentation</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Repositories</h3>
+                <ul>
+                    <li><a href="https://github.com/gitdeeper15/aetherharness">GitHub</a></li>
+                    <li><a href="https://gitlab.com/gitdeeper15/aetherharness">GitLab</a></li>
+                    <li><a href="https://codeberg.org/gitdeeper15/aetherharness">Codeberg</a></li>
+                    <li><a href="https://bitbucket.org/gitdeeper15/aetherharness">Bitbucket</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Resources</h3>
+                <ul>
+                    <li><a href="https://doi.org/10.5281/zenodo.24425655">Zenodo DOI (v0.1.0)</a></li>
+                    <li><a href="https://doi.org/10.6084/m9.figshare.35084839">Figshare DOI</a></li>
+                    <li><a href="https://orcid.org/0009-0003-8903-0029">ORCID</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 AetherHarness | Samir Baladi | CC-BY-4.0</p>
+        </div>
+    </footer>
+</body>
+</html>

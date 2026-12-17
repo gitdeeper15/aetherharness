@@ -1,0 +1,13 @@
+{
+  "name": "AetherHarness",
+  "version": "0.1.0",
+  "candidate": 14,
+  "description": "Integrated Operational Harness Integrity — falsification-first boundary investigation",
+  "author": "Samir Baladi",
+  "orcid": "0009-0003-8903-0029",
+  "doi": "10.5281/zenodo.24425655",
+  "license": "CC-BY-4.0",
+  "phase": "Boundary Investigation (Externally Reviewed)",
+  "decision": "E_undetermined",
+  "url": "https://aetherharness.netlify.app"
+}
